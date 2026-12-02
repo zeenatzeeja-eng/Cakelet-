@@ -1,7 +1,7 @@
 import express from "express";
 import dotenv from "dotenv";
 import cors from "cors";
-import  connectDb from './config/db.js'
+import connectDb from "./config/db.js";
 
 // Routes
 import authRoutes from "./routes/authRoutes.js";
@@ -17,7 +17,7 @@ import paymentRoutes from "./routes/paymentRoutes.js";
 import adminUserRoutes from "./routes/adminUserRoutes.js";
 import adminAuthRoutes from "./routes/adminAuthRoutes.js";
 import stripeWebhook from "./routes/stripeWebhook.js";
-import newsletterRoutes from './routes/newletterRoutes.js'
+import newsletterRoutes from "./routes/newletterRoutes.js";
 
 // Seed utils
 import createAdmin from "./utils/createAdmin.js";
@@ -27,28 +27,26 @@ dotenv.config();
 const app = express();
 
 // ----- CORS Setup -----
-const allowedOrigins = [
-  "https://sellora-omega.vercel.app",
-  "http://localhost:5173"
-];
+const allowedOrigins = ["https://cakelet.vercel.app/", "http://localhost:5173"];
 
-app.use(cors({
-  origin: function(origin, callback) {
-    // allow requests with no origin (like Postman or curl)
-    if (!origin) return callback(null, true);
-    if (allowedOrigins.indexOf(origin) === -1) {
-      const msg = `CORS policy: The origin ${origin} is not allowed.`;
-      return callback(new Error(msg), false);
-    }
-    return callback(null, true);
-  },
-  credentials: true,
-}));
+app.use(
+	cors({
+		origin: function (origin, callback) {
+			// allow requests with no origin (like Postman or curl)
+			if (!origin) return callback(null, true);
+			if (allowedOrigins.indexOf(origin) === -1) {
+				const msg = `CORS policy: The origin ${origin} is not allowed.`;
+				return callback(new Error(msg), false);
+			}
+			return callback(null, true);
+		},
+		credentials: true,
+	}),
+);
 
 // Handle preflight requests for all routes
 
 app.use("/stripe", stripeWebhook);
-
 
 // ----- Middleware -----
 app.use(express.json());
@@ -56,7 +54,6 @@ app.use(express.json());
 // ----- Routes -----
 app.get("/", (req, res) => res.json({ message: "API running" }));
 app.get("/api/test", (req, res) => res.json({ ok: true }));
-
 
 app.use("/authentication", authRoutes);
 app.use("/admin/users", adminUserRoutes);
@@ -70,42 +67,39 @@ app.use("/cart", cartRoutes);
 app.use("/orders", orderRoutes);
 app.use("/admin/orders", adminOrderRoutes);
 app.use("/checkout", paymentRoutes);
-app.use('/newsletter',newsletterRoutes);
-
-
+app.use("/newsletter", newsletterRoutes);
 
 app.use((req, res, next) => {
-  console.log("REQ:", req.method, req.url);
-  next();
+	console.log("REQ:", req.method, req.url);
+	next();
 });
 
 // ----- Global Error Handler -----
 app.use((err, req, res, next) => {
-  console.error("Unhandled error:", err);
-  res.status(500).json({ message: "Server error", error: err.message });
+	console.error("Unhandled error:", err);
+	res.status(500).json({ message: "Server error", error: err.message });
 });
 
 // ----- DB + Seed -----
 connectDb()
-  .then(async () => {
-    console.log("Database connected");
-    await createAdmin();
-    await seedCategories();
-    console.log("Admin and categories seeded");
-  })
-  .catch((error) => {
-    console.error("Server startup error:", error);
-  });
+	.then(async () => {
+		console.log("Database connected");
+		await createAdmin();
+		await seedCategories();
+		console.log("Admin and categories seeded");
+	})
+	.catch((error) => {
+		console.error("Server startup error:", error);
+	});
 
 // ----- Export for Vercel -----
- export default app;
- 
+export default app;
+
 // ----- Local dev -----
 if (process.env.NODE_ENV !== "production") {
-  const PORT = process.env.PORT || 5000;
-  app.listen(PORT, () => console.log(`Server running on port ${PORT}`));
+	const PORT = process.env.PORT || 5000;
+	app.listen(PORT, () => console.log(`Server running on port ${PORT}`));
 }
-
 
 /* 
 
